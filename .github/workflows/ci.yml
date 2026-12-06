@@ -46,7 +46,7 @@ jobs:
         run: uv run pytest tests/unit --junitxml=reports/junit-unit.xml
       - name: All tests with the coverage gate (scenario tests use a real SQLite file)
         run: uv run pytest --cov --cov-report=term --junitxml=reports/junit-all.xml -W error::ResourceWarning
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-reports-py${{ matrix.python-version }}
@@ -67,7 +67,7 @@ jobs:
           /tmp/smoke/bin/jobradar --version
           /tmp/smoke/bin/jobradar init
           /tmp/smoke/bin/jobradar status
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ github.sha }}
           path: dist/
