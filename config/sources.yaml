@@ -1,0 +1,112 @@
+# Which sources run, what they are asked for, and the company watch-list.
+# Terms, attribution and rate limits per source: docs/sources.md (checked 2026-12-06).
+# `enabled: false` is the off switch for a source that breaks or changes its terms.
+
+http:
+  min_interval_seconds: 2.0   # between two requests to the same host
+  timeout_seconds: 30
+  max_retries: 3              # on 429, 5xx and network errors, with exponential backoff
+
+sources:
+  remotive:
+    enabled: true
+    categories: [data, software-development, artificial-intelligence, engineering, devops]
+
+  remoteok:
+    enabled: true
+
+  himalayas:
+    enabled: true
+    country: Brazil           # includes worldwide roles open to Brazil
+    max_pages: 5              # 20 jobs per page
+    queries:
+      - reliability
+      - predictive maintenance
+      - data engineer
+      - data scientist
+      - machine learning engineer
+      - analytics engineer
+
+  weworkremotely:
+    enabled: true
+    feeds:
+      - remote-back-end-programming-jobs
+      - remote-full-stack-programming-jobs
+      - remote-devops-sysadmin-jobs
+      - all-other-remote-jobs
+
+  arbeitnow:
+    enabled: true
+    max_pages: 3              # 300 jobs per page
+    remote_only: true
+
+# Companies whose public ATS boards are read directly. Tokens verified 2026-12-06.
+watchlist:
+  greenhouse:
+    # asset performance, predictive maintenance, industrial data
+    - augury
+    - avathon
+    - cognite
+    - samsara
+    - upkeep
+    - kcftechnologies
+    - konux             # rail predictive maintenance
+    # energy and weather analytics
+    - amperon
+    - tomorrow          # Tomorrow.io
+    # mining
+    - koboldmetals
+    # aviation and space data
+    - flyzipline        # Zipline
+    - spire
+    - muonspace
+    # data platforms and security data
+    - grafanalabs
+    - chainguard
+  lever:
+    - anybotics         # industrial inspection robots
+    - arcadia           # energy data
+    - voltus            # energy
+    - kpler             # energy and commodities data
+    - minesense         # mining
+    - hermeus           # aerospace
+  ashby:
+    - maintainx
+    - aquant
+    - gecko-robotics
+    - enode             # energy
+    - formenergy
+    - skydio
+    - astronomer        # Airflow
+    - clickhouse
+
+# Target roles, matched against the folded job title (Phase 2). An ad is a target when its
+# title contains an `include` phrase and no `exclude` phrase.
+target_roles:
+  include:
+    - reliability
+    - predictive maintenance
+    - prognostics
+    - condition monitoring
+    - asset performance
+    - asset management
+    - data scientist
+    - data science
+    - data engineer
+    - data engineering
+    - analytics engineer
+    - machine learning
+    - ml engineer
+    - mlops
+    - data platform
+    - time series
+    - industrial ai
+    - applied scientist
+  exclude:
+    - sales
+    - account executive
+    - recruiter
+    - marketing
+    - customer success
+    - site reliability    # SRE is infrastructure operations, not reliability engineering
+    - intern
