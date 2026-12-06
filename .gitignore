@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+reports/junit-*.xml
+*.egg-info/
+dist/
+build/
+.DS_Store
+.env
+
+# Local data: the SQLite store, HTTP cache and logs never leave this machine
+data/*
+!data/.gitkeep
+
+# The owner's real profile stays private; profile.example.yaml is committed
+config/profile.yaml
