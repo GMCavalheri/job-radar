@@ -353,3 +353,12 @@ def company_texts(conn: sqlite3.Connection, company: str) -> list[str]:
         (company,),
     ).fetchall()
     return [row[0] for row in rows]
+
+
+def last_runs(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """The latest run of every source label."""
+    return conn.execute(
+        """SELECT r.* FROM runs r
+           JOIN (SELECT source, max(id) AS id FROM runs GROUP BY source) last USING (id)
+           ORDER BY r.source"""
+    ).fetchall()

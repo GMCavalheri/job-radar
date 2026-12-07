@@ -15,6 +15,10 @@ from jobradar.extract.schema import RawJob
 from jobradar.extract.taxonomy import Taxonomy
 from jobradar.filters import JobFlags, accepts, classify
 from jobradar.http import NetworkError, PoliteClient
+from jobradar.match import gap_card
+from jobradar.profile import Profile
+from jobradar.report import ReportData, ReportJob, SourceHealth
+from jobradar.score import missing_skills, rank_skills
 from jobradar.sources import SourceTask
 from jobradar.store import (
     IngestStats,
@@ -24,6 +28,8 @@ from jobradar.store import (
     company_texts,
     finish_run,
     ingest,
+    last_runs,
+    load_extractions,
     pending_extractions,
     save_extraction,
     start_run,
@@ -174,3 +180,50 @@ def extract_pending(conn: sqlite3.Connection, taxonomy: Taxonomy) -> ExtractStat
             continue
         extracted += 1
     return ExtractStats(extracted, conflicts)
+
+
+REPORT_WINDOW = timedelta(days=14)  # ads not seen for two weeks are treated as closed
+NEW_WINDOW = timedelta(days=7)
+
+
+def build_report_data(
+    conn: sqlite3.Connection,
+    roles: TargetRoles,
+    profile: Profile,
+    profile_name: str,
+    now: datetime | None = None,
+) -> ReportData:
+    now = now or datetime.now(UTC)
+    jobs = classify_stored(conn, roles, seen_since=now - REPORT_WINDOW)
+    records = load_extractions(conn, rules.EXTRACTOR)
+    accept = profile.eligibility.accept
+    remote = [j for j in jobs if j.flags.remote]
+    wanted = [
+        ReportJob(
+            title=j.row["title"],
+            company=j.row["company"],
+            source=j.row["source"],
+            url=j.row["url"],
+            eligibility=j.flags.eligibility,
+            record=records[j.row["id"]],
+            card=gap_card(records[j.row["id"]], profile),
+            new=j.row["first_seen"] >= (now - NEW_WINDOW).isoformat(),
+        )
+        for j in remote
+        if j.wanted(accept) and j.row["id"] in records
+    ]
+    ranked = rank_skills([w.record for w in wanted], profile)
+    return ReportData(
+        day=now.date(),
+        profile_name=profile_name,
+        distinct_ads=len(jobs),
+        remote_ads=len(remote),
+        target_remote=[j.flags.eligibility for j in remote if j.flags.target],
+        wanted=wanted,
+        missing=missing_skills(ranked),
+        health=[
+            SourceHealth(r["source"], r["status"], r["fetched"], r["error"])
+            for r in last_runs(conn)
+        ],
+        accept=accept,
+    )

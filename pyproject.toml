@@ -1,6 +1,6 @@
 [project]
 name = "job-radar"
-version = "0.0.1"
+version = "0.1.0"
 description = "Weekly remote job ads from sources that allow automated access, filtered to those open to a Brazil-based candidate, with the required skills extracted and compared against a skills profile to report the gaps."
 readme = "README.md"
 license = { text = "MIT" }
@@ -63,3 +63,5 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# typographic characters used on purpose in report text and docstrings
+allowed-confusables = ["–", "×", "÷"]

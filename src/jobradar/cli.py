@@ -16,11 +16,18 @@ from jobradar.extract.schema import RawJob
 from jobradar.extract.taxonomy import load_taxonomy
 from jobradar.filters import Status
 from jobradar.http import PoliteClient, SqliteHttpCache
-from jobradar.pipeline import classify_stored, extract_pending, fetch_all, run_source
+from jobradar.pipeline import (
+    build_report_data,
+    classify_stored,
+    extract_pending,
+    fetch_all,
+    run_source,
+)
 from jobradar.profile import load_profile
+from jobradar.report import render
 from jobradar.settings import Settings
 from jobradar.sources import build_tasks
-from jobradar.store import connect
+from jobradar.store import connect, last_runs
 
 
 def make_client(cfg: SourcesConfig, conn: sqlite3.Connection) -> PoliteClient:
@@ -118,15 +125,27 @@ def _cmd_extract(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_report(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    config_dir = args.settings.config_dir
+    cfg = load_sources_config(config_dir / "sources.yaml")
+    taxonomy = load_taxonomy(config_dir / "taxonomy.yaml")
+    profile, profile_path = load_profile(config_dir)
+    extract_pending(conn, taxonomy)  # never report on stale extractions
+    data = build_report_data(conn, cfg.target_roles, profile, profile_path.name)
+    out = args.out or Path("reports") / f"{data.day.isoformat()}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(data, taxonomy), encoding="utf-8")
+    print(
+        f"{out}: {len(data.wanted)} open target roles, top gap: "
+        f"{taxonomy.name(data.missing[0].skill_id) if data.missing else 'none'}"
+    )
+    return 0
+
+
 def _cmd_status(conn: sqlite3.Connection, _args: argparse.Namespace) -> int:
     jobs = conn.execute("SELECT count(*) AS n, count(duplicate_of) AS dups FROM jobs").fetchone()
     print(f"jobs: {jobs['n']} ({jobs['dups']} cross-source duplicates)")
-    rows = conn.execute(
-        """SELECT r.* FROM runs r
-           JOIN (SELECT source, max(id) AS id FROM runs GROUP BY source) last USING (id)
-           ORDER BY r.source"""
-    ).fetchall()
-    for r in rows:
+    for r in last_runs(conn):
         detail = r["error"] or f"{r['fetched']} fetched, {r['inserted']} new"
         print(f"{r['source']:<16} {r['status']:<8} {r['started_at']}  {detail}")
     return 0
@@ -149,6 +168,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser(
         "extract", help="rule-based extraction for ads without a current extraction"
     ).set_defaults(func=_cmd_extract)
+    report = sub.add_parser("report", help="write the weekly gap report (Markdown)")
+    report.add_argument("--out", type=Path, help="output file (default reports/<date>.md)")
+    report.set_defaults(func=_cmd_report)
     filt = sub.add_parser("filter", help="remote / eligibility / target-role counts and matches")
     filt.add_argument("--limit", type=int, default=50, help="matches to list (default 50)")
     filt.set_defaults(func=_cmd_filter)

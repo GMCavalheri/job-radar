@@ -9,6 +9,8 @@ __pycache__/
 coverage.xml
 htmlcov/
 reports/junit-*.xml
+# Weekly reports list ads from sources whose terms forbid republishing: keep them private
+reports/*.md
 *.egg-info/
 dist/
 build/

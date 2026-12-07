@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -84,3 +85,29 @@ def test_filter_lists_only_remote_target_roles_open_to_brazil(
     assert "1 target roles open to you" in out
     assert "Reliability Data Scientist" in out
     assert "Senior Data Engineer" not in out.split("open to you")[1]
+
+
+def test_report_end_to_end(
+    env: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("JOBRADAR_CONFIG_DIR", str(Path(__file__).parents[2] / "config"))
+    ads = [
+        make_job(
+            source_id=str(i),
+            title=f"Reliability Data Scientist {i}",
+            location="LATAM",
+            description_html="<p>Requirements:</p><ul><li>Python, Airflow and Weibull</li></ul>",
+            salary_raw="USD 100,000 - 120,000",
+            fetched_at=datetime.now(UTC),
+        ).model_copy(update={"source": "remotive"})
+        for i in range(3)
+    ]
+    path = env / "jobs.jsonl"
+    path.write_text("\n".join(a.model_dump_json() for a in ads) + "\n", encoding="utf-8")
+    assert main(["ingest-file", str(path), "--source", "remotive"]) == 0
+    out = env / "report.md"
+    assert main(["report", "--out", str(out)]) == 0
+    assert "3 open target roles, top gap: Apache Airflow" in capsys.readouterr().out
+    text = out.read_text(encoding="utf-8")
+    assert "(via Remotive)" in text
+    assert "Weibull" not in text.split("## Top 20")[1].split("## Best")[0]  # strong in profile

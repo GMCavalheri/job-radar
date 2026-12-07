@@ -15,8 +15,8 @@ Plan: `JR-01-job-radar-PLAN.md` (tick the phase checkboxes as phases land).
   bumps `version`; a snapshot older than the stored content is counted as `stale` and never
   overwrites it. Cross-source duplicates are linked through `duplicate_of` (same normalised
   title + company; on the same source the text must match too).
-- **Pure vs I/O**: `normalize.py` and (later) `filters.py`, `extract/rules.py`, `match.py`,
-  `score.py` are pure. HTTP lives in `sources/`, SQL in `store.py`.
+- **Pure vs I/O**: `normalize.py`, `filters.py`, `extract/rules.py`, `match.py`, `score.py`
+  and `report.render` are pure; `pipeline.py` gathers data from the store for them. HTTP lives in `sources/`, SQL in `store.py`.
 - **Store**: one SQLite file (`JOBRADAR_DB`, default `data/jobradar.sqlite3`, git-ignored).
   WAL mode; every write is `BEGIN IMMEDIATE`. Migrations are the `MIGRATIONS` tuple in
   `store.py`, tracked with `PRAGMA user_version`, append-only and expand-only.
@@ -37,6 +37,8 @@ Only commands verified to work.
   1–2 minutes; exit code 1 if any source failed). Labels: `remotive`, `greenhouse/augury`, ...
 - `uv run jobradar extract` — rule-based extraction for every distinct ad without a current
   extraction (about 20 s for 3,500 ads)
+- `uv run jobradar report [--out PATH]` — extract what is pending, then write the weekly gap
+  report to `reports/<date>.md` (git-ignored: it lists ads)
 - `uv run jobradar filter [--limit N]` — remote / eligibility / target-role counts over the
   store and the target roles open to the profile's `eligibility.accept` scopes
 - `uv build` — wheel and sdist; CI smoke-tests the wheel in a clean venv
