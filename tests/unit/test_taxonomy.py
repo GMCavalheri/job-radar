@@ -16,6 +16,7 @@ def test_the_committed_taxonomy_has_unique_folded_synonyms_per_skill() -> None:
             )
     assert TAXONOMY.name("weibull") == "Weibull / life data analysis"
     assert TAXONOMY.name("unknown-id") == "unknown-id"
+    assert TAXONOMY.name("streamlit") == "Dashboards (Streamlit, Dash)"
 
 
 @pytest.mark.parametrize(
@@ -25,6 +26,8 @@ def test_the_committed_taxonomy_has_unique_folded_synonyms_per_skill() -> None:
         {"skills": {}},
         {"skills": {"x": {"name": "X"}}},
         {"skills": {"x": {"name": "X", "synonyms": ["!!!"]}}},
+        # `{name: Dashboards (Streamlit, Dash), ...}` unquoted: "Dash)" becomes a stray key
+        {"skills": {"x": {"name": "Dashboards (Streamlit", "Dash)": None, "synonyms": ["x"]}}},
     ],
 )
 def test_invalid_taxonomies_are_rejected(data: dict[str, object]) -> None:

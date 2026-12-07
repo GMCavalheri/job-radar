@@ -68,6 +68,9 @@ class Taxonomy:
         return [skill_id for skill_id in self.skills if skill_id in found]
 
 
+_ENTRY_KEYS = {"name", "category", "synonyms"}
+
+
 def parse_taxonomy(data: dict[str, object]) -> Taxonomy:
     raw = data.get("skills")
     if not isinstance(raw, dict) or not raw:
@@ -76,6 +79,9 @@ def parse_taxonomy(data: dict[str, object]) -> Taxonomy:
     for skill_id, entry in raw.items():
         if not isinstance(entry, dict) or not entry.get("synonyms"):
             raise ValueError(f"skill {skill_id!r} needs name, category and synonyms")
+        if unknown := set(entry) - _ENTRY_KEYS:
+            # an unquoted comma in a flow-style name splits it into a stray key
+            raise ValueError(f"skill {skill_id!r}: unknown keys {sorted(map(str, unknown))}")
         phrases, patterns = [], []
         for synonym in entry["synonyms"]:
             text = str(synonym)

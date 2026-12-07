@@ -96,7 +96,7 @@ skills:
   tableau: {name: Tableau, category: bi, synonyms: [tableau]}
   looker: {name: Looker, category: bi, synonyms: [looker, lookml]}
   excel: {name: Excel, category: bi, synonyms: [microsoft excel, ms excel, advanced excel, excel spreadsheets, "re:\\bExcel\\b(?! (?:in|at)\\b)"]}
-  streamlit: {name: Dashboards (Streamlit, Dash), category: bi, synonyms: [streamlit, plotly dash, dashboards, dashboarding]}
+  streamlit: {name: "Dashboards (Streamlit, Dash)", category: bi, synonyms: [streamlit, plotly dash, dashboards, dashboarding]}
 
   # --- domains -------------------------------------------------------------------------------
   aviation: {name: Aviation / aerospace, category: domain, synonyms: [aviation, aerospace, aircraft, airline, airlines, mro, avionics]}
