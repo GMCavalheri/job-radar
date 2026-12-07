@@ -4,12 +4,21 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+import pytest
 
 from jobradar.extract.schema import RawJob
 from jobradar.pipeline import run_source
-from jobradar.store import IngestStats, connect, ingest
+from jobradar.store import (
+    MIGRATIONS,
+    IngestStats,
+    abandon_stale_runs,
+    connect,
+    ingest,
+    start_run,
+)
 from tests.conftest import T0, Opener, make_job
 
 BATCH = [make_job(source_id=str(i), title=f"Data Engineer {i}") for i in range(25)]
@@ -140,5 +149,38 @@ def test_migrations_are_idempotent_and_record_the_schema_version(
 ) -> None:
     connect(db_path).close()
     conn = open_db()
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
     assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+
+
+def test_an_interrupted_run_is_recorded_as_failed_and_the_interrupt_propagates(
+    open_db: Opener,
+) -> None:
+    conn = open_db()
+
+    def interrupted() -> Iterator[RawJob]:
+        yield BATCH[0]
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        run_source(conn, "test", interrupted)
+    assert tuple(conn.execute("SELECT status, error FROM runs").fetchone()) == (
+        "failed",
+        "interrupted: KeyboardInterrupt",
+    )
+    assert _count(open_db) == 0
+
+
+def test_runs_left_running_by_a_killed_process_are_swept_but_live_ones_are_not(
+    open_db: Opener,
+) -> None:
+    conn = open_db()
+    killed = start_run(conn, "killed")
+    conn.execute(
+        "UPDATE runs SET started_at = ? WHERE id = ?",
+        ((datetime.now(UTC) - timedelta(hours=3)).isoformat(), killed),
+    )
+    live = start_run(conn, "live")  # another process, still working
+    assert abandon_stale_runs(conn, datetime.now(UTC) - timedelta(hours=1)) == 1
+    rows = dict(conn.execute("SELECT id, status FROM runs").fetchall())
+    assert rows == {killed: "failed", live: "running"}

@@ -15,5 +15,7 @@ Status: under construction. See [the plan](JR-01-job-radar-PLAN.md).
 | Conflict: an older snapshot never overwrites newer content | same test file |
 | Unit tests (pure logic, no I/O) and scenario tests (real SQLite), 85 % coverage gate | `tests/unit`, `tests/scenario`, `pyproject.toml` |
 | CI on every push: ruff, strict mypy, tests on Python 3.12 and 3.13, wheel build + smoke run, secret scan (gitleaks), dependency audit (pip-audit) | `.github/workflows/ci.yml` |
+| Polite fetching: one client spaces requests per host, retries 429/5xx with backoff and `Retry-After`, uses conditional GET, and stops early when the network is down | `src/jobradar/http.py`, `tests/unit/test_http.py`, `tests/scenario/test_fetch.py` |
+| Parsers tested on recorded responses (synthetic ad text), never the network | `tests/fixtures`, `tests/unit/test_sources.py` |
 | Run log per source and JSON logs carrying the release version | `runs` table, `src/jobradar/logs.py`, `jobradar status` |
 | Rollback: expand-only migrations, tagged releases, per-source off switch | `docs/RUNBOOK.md` |

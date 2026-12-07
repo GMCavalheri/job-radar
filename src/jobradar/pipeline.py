@@ -4,13 +4,24 @@ from __future__ import annotations
 
 import logging
 import sqlite3
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from functools import partial
 
 from jobradar.extract.schema import RawJob
-from jobradar.store import IngestStats, finish_run, ingest, start_run
+from jobradar.http import NetworkError, PoliteClient
+from jobradar.sources import SourceTask
+from jobradar.store import IngestStats, abandon_stale_runs, finish_run, ingest, start_run
 
 log = logging.getLogger(__name__)
+
+# After this many sources in a row fail because no connection could be made, the network
+# itself is down: the remaining sources are recorded as skipped instead of each spending
+# its full retry budget (about 15 s) on a connection that cannot succeed.
+UNREACHABLE_STREAK = 3
+# A run still marked `running` after this long belongs to a process that was killed.
+ABANDONED_AFTER = timedelta(hours=1)
 
 
 @dataclass(frozen=True)
@@ -19,6 +30,7 @@ class RunResult:
     run_id: int
     stats: IngestStats | None
     error: str | None
+    unreachable: bool = False
 
     @property
     def ok(self) -> bool:
@@ -29,7 +41,11 @@ def run_source(
     conn: sqlite3.Connection, source: str, fetch: Callable[[], Iterable[RawJob]]
 ) -> RunResult:
     """Fetch and store one source. A failure is recorded in the run log, never raised,
-    so one broken source cannot stop the others; nothing from a failed batch is stored."""
+    so one broken source cannot stop the others; nothing from a failed batch is stored.
+
+    An interrupt (Ctrl-C, SIGTERM turned into an exception) is recorded too, then re-raised,
+    so the run log never keeps a `running` row for a run that has ended.
+    """
     run_id = start_run(conn, source)
     log.info("run started", extra={"run_id": run_id, "source": source})
     try:
@@ -38,10 +54,45 @@ def run_source(
         error = f"{type(exc).__name__}: {exc}"
         finish_run(conn, run_id, None, error)
         log.error("run failed", extra={"run_id": run_id, "source": source, "error": error})
-        return RunResult(source, run_id, None, error)
+        return RunResult(source, run_id, None, error, unreachable=isinstance(exc, NetworkError))
+    except BaseException as exc:
+        finish_run(conn, run_id, None, f"interrupted: {type(exc).__name__}")
+        log.error("run interrupted", extra={"run_id": run_id, "source": source})
+        raise
     finish_run(conn, run_id, stats)
     log.info(
         "run finished",
         extra={"run_id": run_id, "source": source, **stats.__dict__},
     )
     return RunResult(source, run_id, stats, None)
+
+
+def _skip(conn: sqlite3.Connection, source: str, reason: str) -> RunResult:
+    run_id = start_run(conn, source)
+    finish_run(conn, run_id, None, reason)
+    return RunResult(source, run_id, None, reason, unreachable=True)
+
+
+def fetch_all(
+    conn: sqlite3.Connection,
+    tasks: Sequence[SourceTask],
+    client: PoliteClient,
+    now: datetime | None = None,
+) -> list[RunResult]:
+    """Run every task in turn; each is its own logged run and its own transaction."""
+    fetched_at = now or datetime.now(UTC)
+    abandoned = abandon_stale_runs(conn, datetime.now(UTC) - ABANDONED_AFTER)
+    if abandoned:
+        log.warning("marked abandoned runs as failed", extra={"count": abandoned})
+    results: list[RunResult] = []
+    streak = 0
+    for task in tasks:
+        if streak >= UNREACHABLE_STREAK:
+            results.append(_skip(conn, task.label, "skipped: network unreachable"))
+            continue
+        result = run_source(conn, task.label, partial(task.fetch, client, fetched_at))
+        streak = streak + 1 if result.unreachable else 0
+        results.append(result)
+    if streak >= UNREACHABLE_STREAK:
+        log.error("network unreachable: remaining sources skipped")
+    return results

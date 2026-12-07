@@ -1,0 +1,115 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://www.augury.com/careers/8631129002?gh_jid=8631129002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 6447144002,
+   "location": {
+    "name": "US"
+   },
+   "metadata": [
+    {
+     "id": 31546059002,
+     "name": "Job Level",
+     "value": "Director level",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8631129002,
+   "updated_at": "2026-11-20T10:02:06-05:00",
+   "requisition_id": "270",
+   "title": "Director, Demand Generation",
+   "company_name": "Augury",
+   "first_published": "2026-07-13T11:09:12-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;Synthetic test description for the Director, Demand Generation role.&lt;/p&gt;&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;3+ years of Python and SQL&lt;/li&gt;&lt;li&gt;Experience with Weibull analysis&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Nice to have: Airflow.&lt;/p&gt;",
+   "departments": [
+    {
+     "id": 4004937002,
+     "name": "Marketing",
+     "child_ids": [],
+     "parent_id": 4143185002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4002649002,
+     "name": "Augury USA",
+     "location": null,
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": "http://app2.greenhouse.io/ai_opt_out_request/job_post/8631129002/ai_opt_out"
+  },
+  {
+   "absolute_url": "https://www.augury.com/careers/8908682002?gh_jid=8908682002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 6568949002,
+   "location": {
+    "name": "US"
+   },
+   "metadata": [
+    {
+     "id": 31546059002,
+     "name": "Job Level",
+     "value": "Mid-Senior level",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8908682002,
+   "updated_at": "2026-11-20T10:02:06-05:00",
+   "requisition_id": "308",
+   "title": "Enterprise Account Executive",
+   "company_name": "Augury",
+   "first_published": "2026-10-22T09:38:12-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;p&gt;Synthetic test description for the Enterprise Account Executive role.&lt;/p&gt;&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;3+ years of Python and SQL&lt;/li&gt;&lt;li&gt;Experience with Weibull analysis&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Nice to have: Airflow.&lt;/p&gt;",
+   "departments": [
+    {
+     "id": 4004936002,
+     "name": "Sales",
+     "child_ids": [],
+     "parent_id": 4143185002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4002649002,
+     "name": "Augury USA",
+     "location": null,
+     "child_ids": [],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": "http://app2.greenhouse.io/ai_opt_out_request/job_post/8908682002/ai_opt_out"
+  }
+ ],
+ "meta": {
+  "total": 2
+ }
+}

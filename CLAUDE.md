@@ -33,6 +33,8 @@ Only commands verified to work.
 - `uv run pytest --cov -W error::ResourceWarning` — all tests with the 85 % coverage gate;
   `tests/scenario` uses a real SQLite file (concurrency, partial failure, conflict)
 - `uv run jobradar init | status | ingest-file PATH --source NAME`
+- `uv run jobradar fetch [--only LABEL ...]` — fetch every enabled source (network; about
+  1–2 minutes; exit code 1 if any source failed). Labels: `remotive`, `greenhouse/augury`, ...
 - `uv build` — wheel and sdist; CI smoke-tests the wheel in a clean venv
 
 ## Conventions
@@ -52,6 +54,15 @@ Only commands verified to work.
   would start a deferred `BEGIN`, and two deferred writers deadlock on the lock upgrade
   (`database is locked`). `store.transaction()` always uses `BEGIN IMMEDIATE`; the
   concurrency scenario test fails if it is changed to plain `BEGIN`.
+- `PoliteClient` is the only HTTP client; tests inject `httpx.MockTransport` and a fake
+  `sleep`. `cli.make_client` is the seam the CLI tests replace.
+- A run whose every attempt got no HTTP response raises `NetworkError`; three such sources in
+  a row mean the network is down and `fetch_all` records the rest as skipped (a DNS outage
+  once cost 8 minutes of retries). Runs left `running` by a killed process are swept to
+  `failed` after an hour at the start of the next fetch.
+- Remotive's public API returns only a few dozen jobs (14 on 2026-12-06), delayed 24 h.
+- Fixtures are real response structures with the ad text replaced by synthetic text (no ad
+  copy, no phone numbers or emails in the repo). Remote OK's fixture keeps its mojibake.
 - Python's `ResourceWarning` for an unclosed SQLite connection shows up in an unrelated
   line; tests open connections through the `open_db` fixture, which closes them.
 

@@ -1,0 +1,93 @@
+{
+ "00-warning": "Remotive main domain moved to remotive.com ! Please make your API calls on remotive.com/api/remote-jobs instead of remotive.io now ;) Legacy endpoint remotive.io/api/remote-jobs will be terminated in June 2022. Thank you!",
+ "0-legal-notice": "Legal warning - Hey, thanks for using Remotive's API, we appreciate it! Please note that API documentation and access is granted so that developers can share our jobs further. Please do not submit Remotive jobs to third Party websites, including but not limited to: Jooble, Neuvoo, Google Jobs, LinkedIn Jobs. Please link back to the URL found on Remotive AND mention Remotive as a source in order to Remotive to get traffic from your listing. If you don't do that, we'll terminate your API access, sorry! Jobs displayed are delayed by 24 hours, the goal being that jobs are attributed to Remotive on various platforms. Displaying our jobs in order to collect signups/email addresses to show a listing constitutes a breach of our terms of services. We offer a private, paid-for API, please email us at hello(at)remotive(dot)io for more information (starting budget is $5k/mo). Please find out terms of services on https://remotive.com/api-documentation. Please note that there is absolutely no need to request Remotive Job data too frequently. Typically, you only need to GET Remotive job data through this API a couple of times a day (we advise max. 4 times a day). Our data is not changing much faster than that anyway. Note that excessive requests will be blocked. Many thanks (Rodolphe & the Remotive team!)",
+ "job-count": 14,
+ "total-job-count": 14,
+ "jobs": [
+  {
+   "id": 1185979,
+   "url": "https://remotive.com/remote-jobs/writing/freelance-writer-1185979",
+   "title": "Freelance Writer",
+   "company_name": "IAPWE",
+   "company_logo": "https://remotive.com/job/1185979/logo",
+   "category": "Writing",
+   "tags": [
+    "REST"
+   ],
+   "job_type": "freelance",
+   "publication_date": "2026-12-04T16:53:08",
+   "candidate_required_location": "Worldwide",
+   "salary": "$50-$75 /hour",
+   "description": "<p>Synthetic test description for the Freelance Writer role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+   "company_logo_url": "https://remotive.com/job/1185979/logo"
+  },
+  {
+   "id": 1749306,
+   "url": "https://remotive.com/remote-jobs/writing/freelance-copywriter-1749306",
+   "title": "Freelance Copywriter",
+   "company_name": "Coalition Technologies ",
+   "company_logo": "https://remotive.com/job/1749306/logo",
+   "category": "Writing",
+   "tags": [
+    "accounting",
+    "excel",
+    "research",
+    "data analysis",
+    "bookkeeping",
+    "google sheets",
+    "quickbooks",
+    "data entry",
+    "insurance",
+    "G Suite"
+   ],
+   "job_type": "freelance",
+   "publication_date": "2026-12-02T20:02:27",
+   "candidate_required_location": "Worldwide",
+   "salary": "$20k -$35k",
+   "description": "<p>Synthetic test description for the Freelance Copywriter role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+   "company_logo_url": "https://remotive.com/job/1749306/logo"
+  },
+  {
+   "id": 2091165,
+   "url": "https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165",
+   "title": "Full-Stack Developer",
+   "company_name": "Fluence International, Inc.",
+   "company_logo": "https://remotive.com/job/2091165/logo",
+   "category": "Software Development",
+   "tags": [
+    "admin",
+    "api",
+    "AWS",
+    "backend",
+    "cloud",
+    "docker",
+    "frontend",
+    "fullstack",
+    "javascript",
+    "react",
+    "security",
+    "UI/UX",
+    "AI/ML",
+    "automation",
+    "documentation",
+    "healthcare",
+    "Typescript ",
+    "web applications",
+    "SOLID",
+    "JSON",
+    "serverless",
+    "next.js",
+    "github",
+    "REST",
+    "mental health",
+    "BaaS",
+    "datadog"
+   ],
+   "job_type": "contract",
+   "publication_date": "2026-11-29T18:56:57",
+   "candidate_required_location": "Worldwide",
+   "salary": "$3.5k–$5k/month",
+   "description": "<p>Synthetic test description for the Full-Stack Developer role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>"
+  }
+ ]
+}

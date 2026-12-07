@@ -9,8 +9,7 @@ http:
 
 sources:
   remotive:
-    enabled: true
-    categories: [data, software-development, artificial-intelligence, engineering, devops]
+    enabled: true             # one request for the whole list (terms: ~4 requests a day max)
 
   remoteok:
     enabled: true

@@ -1,0 +1,125 @@
+{
+ "jobs": [
+  {
+   "id": "3e44e990-2fc3-48a2-a359-2cdc7f6bcbbb",
+   "title": "Senior AI Engineer",
+   "department": "R&D",
+   "team": "R&D",
+   "employmentType": "FullTime",
+   "location": "Tel Aviv, IL",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-10-28T15:18:32.070+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "Tel Aviv -Yafo",
+     "addressCountry": "Israel",
+     "addressLocality": "Tel Aviv "
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/Aquant/3e44e990-2fc3-48a2-a359-2cdc7f6bcbbb",
+   "applyUrl": "https://jobs.ashbyhq.com/Aquant/3e44e990-2fc3-48a2-a359-2cdc7f6bcbbb/application",
+   "descriptionHtml": "<p>Synthetic test description for the Senior AI Engineer role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+   "descriptionPlain": "Synthetic test description.",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "11a14473-82f0-477f-8f0d-cf9250d40f0d",
+   "title": "Senior Enterprise Account Executive -MA",
+   "department": "Sales",
+   "team": "Sales",
+   "employmentType": "FullTime",
+   "location": "Newton, MA",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-12-06T16:09:22.949+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressRegion": "MA",
+     "addressCountry": "United States",
+     "addressLocality": "Newton"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/Aquant/11a14473-82f0-477f-8f0d-cf9250d40f0d",
+   "applyUrl": "https://jobs.ashbyhq.com/Aquant/11a14473-82f0-477f-8f0d-cf9250d40f0d/application",
+   "descriptionHtml": "<p>Synthetic test description for the Senior Enterprise Account Executive -MA role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+   "descriptionPlain": "Synthetic test description.",
+   "compensation": {
+    "compensationTierSummary": "$150K • Offers Equity • Offers Commission",
+    "scrapeableCompensationSalarySummary": "$150K",
+    "compensationTiers": [
+     {
+      "id": "7814bbec-64f2-4efb-a95c-6e7c5bdacc73",
+      "tierSummary": "NYC Base Salary $150K • Offers Equity • Offers Commission",
+      "title": null,
+      "additionalInformation": null,
+      "components": [
+       {
+        "id": "e6ea65ae-3973-4424-baca-94585ba66de8",
+        "summary": "NYC Base Salary $150K",
+        "compensationType": "Salary",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": 150000,
+        "maxValue": 150000
+       },
+       {
+        "id": "9e15be4a-28b0-4a3d-91e1-5d20695807eb",
+        "summary": "Offers Equity",
+        "compensationType": "EquityPercentage",
+        "interval": "NONE",
+        "currencyCode": null,
+        "minValue": null,
+        "maxValue": null
+       },
+       {
+        "id": "bb663ec6-fc79-4f4d-8ffd-8c890b0747b0",
+        "summary": "Offers Commission",
+        "compensationType": "Commission",
+        "interval": "1 YEAR",
+        "currencyCode": "USD",
+        "minValue": null,
+        "maxValue": null
+       }
+      ]
+     }
+    ],
+    "summaryComponents": [
+     {
+      "compensationType": "Salary",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": 150000,
+      "maxValue": 150000
+     },
+     {
+      "compensationType": "EquityPercentage",
+      "interval": "NONE",
+      "currencyCode": null,
+      "minValue": null,
+      "maxValue": null
+     },
+     {
+      "compensationType": "Commission",
+      "interval": "1 YEAR",
+      "currencyCode": "USD",
+      "minValue": null,
+      "maxValue": null
+     }
+    ]
+   }
+  }
+ ],
+ "apiVersion": "1"
+}

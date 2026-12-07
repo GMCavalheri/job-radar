@@ -10,10 +10,23 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 from jobradar import __version__, logs
+from jobradar.config import SourcesConfig, load_sources_config
 from jobradar.extract.schema import RawJob
-from jobradar.pipeline import run_source
+from jobradar.http import PoliteClient, SqliteHttpCache
+from jobradar.pipeline import fetch_all, run_source
 from jobradar.settings import Settings
+from jobradar.sources import build_tasks
 from jobradar.store import connect
+
+
+def make_client(cfg: SourcesConfig, conn: sqlite3.Connection) -> PoliteClient:
+    """The one place a real HTTP client is built (tests replace this function)."""
+    return PoliteClient(
+        min_interval=cfg.http.min_interval_seconds,
+        timeout=cfg.http.timeout_seconds,
+        max_retries=cfg.http.max_retries,
+        cache=SqliteHttpCache(conn),
+    )
 
 
 def _read_jsonl(path: Path, source: str) -> Iterator[RawJob]:
@@ -45,6 +58,30 @@ def _cmd_ingest_file(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_fetch(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    cfg = load_sources_config(args.settings.config_dir / "sources.yaml")
+    tasks = build_tasks(cfg)
+    if args.only:
+        tasks = [t for t in tasks if any(t.label.startswith(p) for p in args.only)]
+    if not tasks:
+        print("no enabled source matches", file=sys.stderr)
+        return 2
+    with make_client(cfg, conn) as client:
+        results = fetch_all(conn, tasks, client)
+    for r in results:
+        if r.stats is None:
+            print(f"{r.source:<28} FAILED  {r.error}")
+        else:
+            s = r.stats
+            print(
+                f"{r.source:<28} {s.fetched:>4} fetched {s.inserted:>4} new "
+                f"{s.updated:>3} updated {s.stale:>3} stale"
+            )
+    failed = sum(not r.ok for r in results)
+    print(f"{len(results) - failed}/{len(results)} sources ok")
+    return 1 if failed else 0
+
+
 def _cmd_status(conn: sqlite3.Connection, _args: argparse.Namespace) -> int:
     jobs = conn.execute("SELECT count(*) AS n, count(duplicate_of) AS dups FROM jobs").fetchone()
     print(f"jobs: {jobs['n']} ({jobs['dups']} cross-source duplicates)")
@@ -68,6 +105,11 @@ def build_parser() -> argparse.ArgumentParser:
     ingest.add_argument("path", type=Path)
     ingest.add_argument("--source", required=True)
     ingest.set_defaults(func=_cmd_ingest_file)
+    fetch = sub.add_parser("fetch", help="fetch every enabled source in config/sources.yaml")
+    fetch.add_argument(
+        "--only", nargs="+", metavar="LABEL", help="only tasks whose label starts with these"
+    )
+    fetch.set_defaults(func=_cmd_fetch)
     sub.add_parser("status", help="job counts and the last run per source").set_defaults(
         func=_cmd_status
     )
@@ -77,6 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     settings = Settings.from_env()
+    args.settings = settings
     logs.setup(settings.log_level)
     conn = connect(settings.db_path)
     try:

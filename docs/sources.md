@@ -16,7 +16,7 @@ The HTTP user agent is `job-radar/<version>`: it names the project only.
 
 | Source | Access | Allowed? | Rate used by Job Radar | Attribution |
 |---|---|---|---|---|
-| Remotive | Public JSON API | Yes, by its API terms | 1 request per category, weekly (terms: ≤ 4 per day, never > 2 per minute) | Link to the Remotive URL and name Remotive |
+| Remotive | Public JSON API | Yes, by its API terms | 1 request for the full list, weekly (terms: ≤ 4 per day, never > 2 per minute) | Link to the Remotive URL and name Remotive |
 | Remote OK | Public JSON API | Yes, by its API terms | 1 request, weekly | Followed link to the Remote OK URL, name "Remote OK", no logo |
 | Himalayas | Public JSON API (no key) | Yes, terms clause 30A | ≤ 20 requests per query, 2 s apart, weekly | Visible link to the job on Himalayas; Apply links unchanged |
 | We Work Remotely | Public RSS feeds | Yes: public feeds, `robots.txt` allows them, terms do not forbid it | 1 request per feed, weekly, conditional GET | Link to the WWR URL |
@@ -41,9 +41,9 @@ same host, retries with exponential backoff on 429 and 5xx, and `Retry-After` ho
 ## Per source
 
 ### Remotive
-- Endpoint: `GET https://remotive.com/api/remote-jobs?category=<slug>` (categories from
-  `/api/remote-jobs/categories`; we use `data`, `software-development`,
-  `artificial-intelligence`, `engineering`, `devops`).
+- Endpoint: `GET https://remotive.com/api/remote-jobs` (the full list in one request; the
+  `category` parameter would cost one request per category, and the terms ask for at most
+  about 4 a day, so the target-role filter narrows the list locally).
 - Terms (API documentation and the `0-legal-notice` field in every response): access is
   granted so developers can share Remotive's jobs further; link back to the Remotive URL **and**
   mention Remotive as the source; do not submit the jobs to third-party sites (Jooble, Neuvoo,

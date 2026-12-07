@@ -1,0 +1,78 @@
+[
+ {
+  "additionalPlain": "Synthetic additional.",
+  "additional": "<div>Synthetic additional.</div>",
+  "categories": {
+   "commitment": "Full-time Remote",
+   "department": "Operations",
+   "location": "Remote",
+   "team": "Customer Success",
+   "allLocations": [
+    "Remote"
+   ]
+  },
+  "createdAt": 1713547142802,
+  "descriptionPlain": "Synthetic test description.",
+  "description": "<p>Synthetic test description for the Customer Success Manager role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+  "id": "878f8c29-b287-488d-b6c0-e65e059f24b4",
+  "lists": [
+   {
+    "text": "What you bring",
+    "content": "<li>Python</li><li>Spark</li>"
+   }
+  ],
+  "salaryRange": {
+   "max": 112000,
+   "min": 70000,
+   "currency": "USD",
+   "interval": "per-year-salary"
+  },
+  "text": "Customer Success Manager",
+  "country": "US",
+  "workplaceType": "remote",
+  "opening": "<div>Synthetic opening.</div>",
+  "openingPlain": "Synthetic opening.",
+  "descriptionBody": "<p>Synthetic test description for the Customer Success Manager role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+  "descriptionBodyPlain": "Synthetic test description.",
+  "hostedUrl": "https://jobs.lever.co/arcadia/878f8c29-b287-488d-b6c0-e65e059f24b4",
+  "applyUrl": "https://jobs.lever.co/arcadia/878f8c29-b287-488d-b6c0-e65e059f24b4/apply"
+ },
+ {
+  "additionalPlain": "Synthetic additional.",
+  "additional": "<div>Synthetic additional.</div>",
+  "categories": {
+   "commitment": "Full-time Remote",
+   "department": "Operations",
+   "location": "Remote (USA)",
+   "team": "National Customer Partnerships",
+   "allLocations": [
+    "Remote (USA)"
+   ]
+  },
+  "createdAt": 1796159496231,
+  "descriptionPlain": "Synthetic test description.",
+  "description": "<p>Synthetic test description for the Engagement Manager, Medicaid Analytics role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+  "id": "fc35593b-e3da-447c-a20f-9da7fc8cea8f",
+  "lists": [
+   {
+    "text": "What you bring",
+    "content": "<li>Python</li><li>Spark</li>"
+   }
+  ],
+  "salaryRange": {
+   "min": 140000,
+   "max": 160000,
+   "currency": "USD",
+   "interval": "per-year-salary"
+  },
+  "text": "Engagement Manager, Medicaid Analytics",
+  "country": "US",
+  "workplaceType": "remote",
+  "opening": "<div>Synthetic opening.</div>",
+  "openingPlain": "Synthetic opening.",
+  "descriptionBody": "<p>Synthetic test description for the Engagement Manager, Medicaid Analytics role.</p><h3>Requirements</h3><ul><li>3+ years of Python and SQL</li><li>Experience with Weibull analysis</li></ul><p>Nice to have: Airflow.</p>",
+  "descriptionBodyPlain": "Synthetic test description.",
+  "hostedUrl": "https://jobs.lever.co/arcadia/fc35593b-e3da-447c-a20f-9da7fc8cea8f",
+  "applyUrl": "https://jobs.lever.co/arcadia/fc35593b-e3da-447c-a20f-9da7fc8cea8f/apply"
+ }
+]

@@ -61,6 +61,15 @@ MIGRATIONS: tuple[str, ...] = (
         error       TEXT
     );
     """,
+    """
+    CREATE TABLE http_cache (
+        url           TEXT PRIMARY KEY,
+        etag          TEXT,
+        last_modified TEXT,
+        body          TEXT NOT NULL,
+        stored_at     TEXT NOT NULL
+    );
+    """,
 )
 
 
@@ -216,6 +225,19 @@ def start_run(conn: sqlite3.Connection, source: str) -> int:
         )
     assert cursor.lastrowid is not None
     return cursor.lastrowid
+
+
+def abandon_stale_runs(conn: sqlite3.Connection, started_before: datetime) -> int:
+    """Mark runs still `running` that started before the cutoff as failed: their process was
+    killed (SIGKILL, power loss) before it could record the outcome. Returns how many."""
+    with transaction(conn):
+        cursor = conn.execute(
+            """UPDATE runs SET status = 'failed', finished_at = ?,
+                   error = 'abandoned: the process ended before the run finished'
+               WHERE status = 'running' AND started_at < ?""",
+            (_now(), started_before.astimezone(UTC).isoformat()),
+        )
+    return cursor.rowcount
 
 
 def finish_run(
