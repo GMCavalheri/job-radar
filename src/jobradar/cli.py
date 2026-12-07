@@ -6,14 +6,17 @@ import argparse
 import json
 import sqlite3
 import sys
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 from jobradar import __version__, logs
 from jobradar.config import SourcesConfig, load_sources_config
 from jobradar.extract.schema import RawJob
+from jobradar.filters import Status
 from jobradar.http import PoliteClient, SqliteHttpCache
-from jobradar.pipeline import fetch_all, run_source
+from jobradar.pipeline import classify_stored, fetch_all, run_source
+from jobradar.profile import load_profile
 from jobradar.settings import Settings
 from jobradar.sources import build_tasks
 from jobradar.store import connect
@@ -82,6 +85,31 @@ def _cmd_fetch(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def _cmd_filter(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    cfg = load_sources_config(args.settings.config_dir / "sources.yaml")
+    profile, _ = load_profile(args.settings.config_dir)
+    accept = profile.eligibility.accept
+    jobs = classify_stored(conn, cfg.target_roles)
+    remote = [j for j in jobs if j.flags.remote]
+    target = [j for j in remote if j.flags.target]
+    print(f"{len(jobs)} distinct ads, {len(remote)} remote, {len(target)} target roles")
+    for status in Status:
+        scopes = Counter(
+            j.flags.eligibility.scope for j in remote if j.flags.eligibility.status is status
+        )
+        detail = ", ".join(f"{scope} {n}" for scope, n in scopes.most_common())
+        print(f"  {status.value:<10} {sum(scopes.values()):>5}  {detail}")
+    wanted = [j for j in target if j.wanted(accept)]
+    print(f"\n{len(wanted)} target roles open to you ({', '.join(accept)}):")
+    for j in wanted[: args.limit]:
+        r = j.row
+        print(
+            f"  {r['title'][:60]:<60} {r['company'][:24]:<24} {j.flags.eligibility.scope:<9} "
+            f"{r['source']:<14} {r['url']}"
+        )
+    return 0
+
+
 def _cmd_status(conn: sqlite3.Connection, _args: argparse.Namespace) -> int:
     jobs = conn.execute("SELECT count(*) AS n, count(duplicate_of) AS dups FROM jobs").fetchone()
     print(f"jobs: {jobs['n']} ({jobs['dups']} cross-source duplicates)")
@@ -110,6 +138,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--only", nargs="+", metavar="LABEL", help="only tasks whose label starts with these"
     )
     fetch.set_defaults(func=_cmd_fetch)
+    filt = sub.add_parser("filter", help="remote / eligibility / target-role counts and matches")
+    filt.add_argument("--limit", type=int, default=50, help="matches to list (default 50)")
+    filt.set_defaults(func=_cmd_filter)
     sub.add_parser("status", help="job counts and the last run per source").set_defaults(
         func=_cmd_status
     )

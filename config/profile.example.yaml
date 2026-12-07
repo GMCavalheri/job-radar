@@ -1,0 +1,18 @@
+# Copy to config/profile.yaml (git-ignored) and fill in your own skills.
+# Each skill id must exist in config/taxonomy.yaml. Levels: strong, partial, none.
+# Evidence: public links only (repositories, papers, certificates). Never employer data.
+skills:
+  - id: python
+    level: strong
+    evidence: ["https://github.com/your-user/your-project"]
+  - id: weibull
+    level: strong
+    evidence: ["https://github.com/your-user/reliability-project"]
+  - id: airflow
+    level: none
+
+eligibility:
+  base_country: BR
+  accept: [anywhere, latam, americas, brazil]
+
+english: B2   # CEFR level; update after each retest

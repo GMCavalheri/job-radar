@@ -9,10 +9,19 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import partial
 
+from jobradar.config import TargetRoles
 from jobradar.extract.schema import RawJob
+from jobradar.filters import JobFlags, accepts, classify
 from jobradar.http import NetworkError, PoliteClient
 from jobradar.sources import SourceTask
-from jobradar.store import IngestStats, abandon_stale_runs, finish_run, ingest, start_run
+from jobradar.store import (
+    IngestStats,
+    abandon_stale_runs,
+    canonical_jobs,
+    finish_run,
+    ingest,
+    start_run,
+)
 
 log = logging.getLogger(__name__)
 
@@ -96,3 +105,32 @@ def fetch_all(
     if streak >= UNREACHABLE_STREAK:
         log.error("network unreachable: remaining sources skipped")
     return results
+
+
+@dataclass(frozen=True)
+class ClassifiedJob:
+    row: sqlite3.Row
+    flags: JobFlags
+
+    def wanted(self, accept: Sequence[str]) -> bool:
+        """Remote, a target role, and open to the owner's location."""
+        return self.flags.remote and self.flags.target and accepts(self.flags.eligibility, accept)
+
+
+def classify_stored(
+    conn: sqlite3.Connection, roles: TargetRoles, seen_since: datetime | None = None
+) -> list[ClassifiedJob]:
+    return [
+        ClassifiedJob(
+            row,
+            classify(
+                row["source"],
+                row["title"],
+                row["location"],
+                row["description_text"],
+                roles.include,
+                roles.exclude,
+            ),
+        )
+        for row in canonical_jobs(conn, seen_since)
+    ]

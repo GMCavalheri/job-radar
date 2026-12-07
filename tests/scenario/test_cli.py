@@ -52,3 +52,34 @@ def test_ingest_file_rejects_invalid_records(env: Path, capsys: pytest.CaptureFi
     bad.write_text(json.dumps({"source_id": "1"}) + "\n", encoding="utf-8")
     assert main(["ingest-file", str(bad), "--source", "test"]) == 1
     assert "ValidationError" in capsys.readouterr().err
+
+
+def test_filter_lists_only_remote_target_roles_open_to_brazil(
+    env: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("JOBRADAR_CONFIG_DIR", str(Path(__file__).parents[2] / "config"))
+    jobs = [
+        make_job(source_id="1", title="Reliability Data Scientist", location="LATAM"),
+        make_job(source_id="2", title="Senior Data Engineer", location="US Only"),
+        make_job(source_id="3", title="Site Reliability Engineer", location="Worldwide"),
+        make_job(
+            source_id="4",
+            title="Data Engineer",
+            location="Worldwide",
+            description_html="<p>You must reside in the United States.</p>",
+        ),
+        make_job(source_id="5", title="ML Engineer", location="Remote"),
+    ]
+    path = env / "jobs.jsonl"
+    lines = [j.model_copy(update={"source": "remotive"}).model_dump_json() for j in jobs]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert main(["ingest-file", str(path), "--source", "remotive"]) == 0
+    capsys.readouterr()
+
+    assert main(["filter"]) == 0
+    out = capsys.readouterr().out
+    assert "5 distinct ads, 5 remote, 4 target roles" in out
+    assert "restricted     2  us 2" in out  # "US Only" and the residency phrase
+    assert "1 target roles open to you" in out
+    assert "Reliability Data Scientist" in out
+    assert "Senior Data Engineer" not in out.split("open to you")[1]

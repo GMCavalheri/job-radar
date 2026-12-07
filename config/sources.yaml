@@ -108,4 +108,9 @@ target_roles:
     - marketing
     - customer success
     - site reliability    # SRE is infrastructure operations, not reliability engineering
+    - database reliability
+    - dbre
+    - evaluator           # AI-training gig work (model evaluation, annotation)
+    - annotation
+    - ai trainer
     - intern

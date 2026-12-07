@@ -35,6 +35,8 @@ Only commands verified to work.
 - `uv run jobradar init | status | ingest-file PATH --source NAME`
 - `uv run jobradar fetch [--only LABEL ...]` — fetch every enabled source (network; about
   1–2 minutes; exit code 1 if any source failed). Labels: `remotive`, `greenhouse/augury`, ...
+- `uv run jobradar filter [--limit N]` — remote / eligibility / target-role counts over the
+  store and the target roles open to the profile's `eligibility.accept` scopes
 - `uv build` — wheel and sdist; CI smoke-tests the wheel in a clean venv
 
 ## Conventions
@@ -61,6 +63,15 @@ Only commands verified to work.
   once cost 8 minutes of retries). Runs left `running` by a killed process are swept to
   `failed` after an hour at the start of the next fetch.
 - Remotive's public API returns only a few dozen jobs (14 on 2026-12-06), delayed 24 h.
+- Eligibility (`filters.py`): Brazil or LATAM named in the location wins even next to other
+  regions; otherwise a residency or work-authorisation phrase in the description wins over a
+  "Worldwide" badge; a named restricted region narrows "worldwide". Remote-only boards
+  (`REMOTE_BOARDS`) are remote by definition; on ATS boards a "Hybrid"/"onsite" token wins.
+- WWR's `<country>` is the company HQ, not a hiring restriction: only `<region>` is used.
+- `content_hash` includes location and salary (eligibility depends on them); the same-source
+  repost rule compares `description_text`, because reposts differ only in location.
+- The real `config/profile.yaml` is git-ignored; without it the example profile is used and a
+  warning is logged.
 - Fixtures are real response structures with the ad text replaced by synthetic text (no ad
   copy, no phone numbers or emails in the repo). Remote OK's fixture keeps its mojibake.
 - Python's `ResourceWarning` for an unclosed SQLite connection shows up in an unrelated
