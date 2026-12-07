@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import calendar
-import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -11,11 +10,9 @@ import feedparser
 
 from jobradar.extract.schema import RawJob
 from jobradar.http import PoliteClient
-from jobradar.sources.base import join_nonempty
 
 NAME = "weworkremotely"
 FEED_URL = "https://weworkremotely.com/categories/{feed}.rss"
-_FLAG = re.compile("[\U0001f1e6-\U0001f1ff]+\\s*")
 
 
 def _published(entry: Any) -> datetime | None:
@@ -36,9 +33,9 @@ def parse(rss: str, fetched_at: datetime) -> list[RawJob]:
                 url=entry["id"],
                 title=title.strip(),
                 company=company.strip() or "unknown",
-                location=join_nonempty(
-                    [entry.get("region"), _FLAG.sub("", entry.get("country") or "")]
-                ),
+                # <region> is the hiring region; <country> is the company's headquarters,
+                # so it is not used for eligibility.
+                location=entry.get("region") or "",
                 description_html=entry.get("summary", ""),
                 tags=tuple(s.strip() for s in (entry.get("skills") or "").split(",") if s.strip()),
                 posted_at=_published(entry),

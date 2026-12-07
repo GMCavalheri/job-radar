@@ -57,6 +57,7 @@ def fetch(
                 "country": country,
                 "page": page,
                 "sort": "recent",
+                "ai_training": "hide",  # leave out annotation / model-evaluation gig work
             }
             batch = parse(client.get_json(SEARCH_URL, params), fetched_at)
             if not batch:  # pages can be short before the end; only an empty one ends it

@@ -63,6 +63,13 @@ def dedupe_key(title: str, company: str) -> str:
     return _sha256(normalize_company(company), fold(title))
 
 
-def content_hash(title: str, company: str, text: str) -> str:
-    """Changes whenever the ad's wording changes, ignoring case and whitespace."""
-    return _sha256(fold(title), normalize_company(company), " ".join(fold(text).split()))
+def content_hash(title: str, company: str, text: str, location: str = "", salary: str = "") -> str:
+    """Changes whenever the ad's wording, hiring region or salary changes, ignoring case and
+    whitespace. Location is included because eligibility is read from it."""
+    return _sha256(
+        fold(title),
+        normalize_company(company),
+        " ".join(fold(text).split()),
+        fold(location),
+        fold(salary),
+    )

@@ -130,7 +130,7 @@ class IngestStats:
 def _ingest_one(conn: sqlite3.Connection, job: RawJob) -> str:
     """Insert or update one job; returns which counter it falls under."""
     text = html_to_text(job.description_html)
-    chash = content_hash(job.title, job.company, text)
+    chash = content_hash(job.title, job.company, text, job.location, job.salary_raw)
     fetched_at = _iso(job.fetched_at)
     row = conn.execute(
         "SELECT id, content_hash, content_fetched_at FROM jobs WHERE source = ? AND source_id = ?",
@@ -143,8 +143,8 @@ def _ingest_one(conn: sqlite3.Connection, job: RawJob) -> str:
         # different text are different openings and are kept apart.
         original = conn.execute(
             "SELECT id FROM jobs WHERE dedupe_key = ? AND duplicate_of IS NULL "
-            "AND (source != ? OR content_hash = ?) ORDER BY id LIMIT 1",
-            (dkey, job.source, chash),
+            "AND (source != ? OR description_text = ?) ORDER BY id LIMIT 1",
+            (dkey, job.source, text),
         ).fetchone()
         conn.execute(
             """INSERT INTO jobs (source, source_id, url, title, company, location, tags,
@@ -261,3 +261,16 @@ def finish_run(
                 run_id,
             ),
         )
+
+
+def canonical_jobs(
+    conn: sqlite3.Connection, seen_since: datetime | None = None
+) -> list[sqlite3.Row]:
+    """Jobs that are not a duplicate of another, optionally only those seen since a date."""
+    since = "" if seen_since is None else seen_since.astimezone(UTC).isoformat()
+    return conn.execute(
+        """SELECT id, source, source_id, url, title, company, location, salary_raw, posted_at,
+                  description_text, version, first_seen, last_seen
+           FROM jobs WHERE duplicate_of IS NULL AND last_seen >= ? ORDER BY id""",
+        (since,),
+    ).fetchall()

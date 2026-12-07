@@ -107,7 +107,7 @@ job-radar/
 
 ## Execution Plan
 - [x] **Phase 0 — Sources and terms:** check each source's current API and terms; write `docs/sources.md`; decide the target-role keyword list and the company watch-list (start with 15–30 companies).
-- [ ] **Phase 1 — Ingestion (v0.1):** 3–4 sources, a common `RawJob` model, polite fetching (rate limit, retries, user agent naming the project without personal details), SQLite store, dedupe by normalised title + company + content hash. Tests with recorded fixtures (no network in tests).
+- [x] **Phase 1 — Ingestion (v0.1):** 3–4 sources, a common `RawJob` model, polite fetching (rate limit, retries, user agent naming the project without personal details), SQLite store, dedupe by normalised title + company + content hash. Tests with recorded fixtures (no network in tests).
 - [ ] **Phase 2 — Filters:** remote-only, eligibility parser (anywhere / LATAM / Americas / Brazil vs US-only, EU-only, "must reside in"), target-role filter. Unit tests with tricky real phrasings.
 - [ ] **Phase 3 — Rule-based extraction:** taxonomy matching with synonyms; regex for years of experience, degree, English level, salary ranges and currency, time-zone overlap, seniority; split "required" vs "nice to have"; handle negations.
 - [ ] **Phase 4 — Matching and gap report:** compare with `profile.yaml`; per-job gap card (have / partial / missing, with evidence links); weekly Markdown report: top 20 missing skills weighted by frequency × pay × eligibility; share of ads open to Brazil; new ads this week. **v0.1 done here.**

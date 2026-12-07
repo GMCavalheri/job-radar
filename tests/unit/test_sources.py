@@ -58,7 +58,7 @@ def test_weworkremotely_splits_company_from_title_and_keeps_region() -> None:
     job = jobs[0]
     assert job.company == "Sezzle"
     assert job.title.startswith("Senior Payments Engineer")
-    assert job.location == "Anywhere in the World; Mexico"  # flag emoji removed
+    assert job.location == "Anywhere in the World"  # <country> is the HQ, not a restriction
     assert job.posted_at == datetime(2026, 12, 5, 18, 31, 39, tzinfo=UTC)
     assert "Weibull analysis" in html_to_text(job.description_html)
 

@@ -41,3 +41,10 @@ def test_content_hash_ignores_case_and_whitespace_but_not_wording() -> None:
     base = content_hash("Data Engineer", "Acme", "Python and SQL")
     assert base == content_hash("data engineer", "Acme Inc", "python   and\nSQL")
     assert base != content_hash("Data Engineer", "Acme", "Python and Spark")
+
+
+def test_content_hash_changes_with_the_hiring_region_or_salary() -> None:
+    base = content_hash("Data Engineer", "Acme", "Python", "Worldwide", "USD 100,000")
+    assert base == content_hash("Data Engineer", "Acme", "Python", "worldwide", "usd 100,000")
+    assert base != content_hash("Data Engineer", "Acme", "Python", "US Only", "USD 100,000")
+    assert base != content_hash("Data Engineer", "Acme", "Python", "Worldwide", "USD 90,000")
