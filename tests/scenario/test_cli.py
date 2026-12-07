@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from jobradar.cli import main
+from jobradar.store import MIGRATIONS
 from tests.conftest import make_job
 
 
@@ -31,7 +32,7 @@ def test_init_ingest_twice_and_status(env: Path, capsys: pytest.CaptureFixture[s
     assert main(["ingest-file", str(jsonl), "--source", "test"]) == 0
     assert main(["status"]) == 0
     out = capsys.readouterr().out
-    assert "schema version 2" in out
+    assert f"schema version {len(MIGRATIONS)}" in out
     assert "test: 3 read, 3 new, 0 updated, 0 unchanged, 0 stale" in out
     assert "test: 3 read, 0 new, 0 updated, 3 unchanged, 0 stale" in out
     assert "jobs: 3 (0 cross-source duplicates)" in out

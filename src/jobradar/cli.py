@@ -13,9 +13,10 @@ from pathlib import Path
 from jobradar import __version__, logs
 from jobradar.config import SourcesConfig, load_sources_config
 from jobradar.extract.schema import RawJob
+from jobradar.extract.taxonomy import load_taxonomy
 from jobradar.filters import Status
 from jobradar.http import PoliteClient, SqliteHttpCache
-from jobradar.pipeline import classify_stored, fetch_all, run_source
+from jobradar.pipeline import classify_stored, extract_pending, fetch_all, run_source
 from jobradar.profile import load_profile
 from jobradar.settings import Settings
 from jobradar.sources import build_tasks
@@ -110,6 +111,13 @@ def _cmd_filter(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_extract(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    taxonomy = load_taxonomy(args.settings.config_dir / "taxonomy.yaml")
+    stats = extract_pending(conn, taxonomy)
+    print(f"{stats.extracted} ads extracted, {stats.conflicts} skipped (changed meanwhile)")
+    return 0
+
+
 def _cmd_status(conn: sqlite3.Connection, _args: argparse.Namespace) -> int:
     jobs = conn.execute("SELECT count(*) AS n, count(duplicate_of) AS dups FROM jobs").fetchone()
     print(f"jobs: {jobs['n']} ({jobs['dups']} cross-source duplicates)")
@@ -138,6 +146,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--only", nargs="+", metavar="LABEL", help="only tasks whose label starts with these"
     )
     fetch.set_defaults(func=_cmd_fetch)
+    sub.add_parser(
+        "extract", help="rule-based extraction for ads without a current extraction"
+    ).set_defaults(func=_cmd_extract)
     filt = sub.add_parser("filter", help="remote / eligibility / target-role counts and matches")
     filt.add_argument("--limit", type=int, default=50, help="matches to list (default 50)")
     filt.set_defaults(func=_cmd_filter)

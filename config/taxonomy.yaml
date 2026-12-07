@@ -1,0 +1,107 @@
+# Skills taxonomy: id -> display name, category and synonyms.
+#
+# Matching is on folded text (lowercase, accents and punctuation removed, "+" and "#" kept),
+# whole words only, so "spark" matches "Spark," but not "sparkling". A synonym starting with
+# "re:" is a case-sensitive regular expression on the original text, for names that are also
+# common words ("R", "Go", "Excel").
+#
+# Hand-written for v0.1, focused on reliability / PHM, data engineering and data science.
+# ESCO and O*NET skill lists are the planned source for broadening it (see docs/design.md).
+
+skills:
+  # --- programming languages -------------------------------------------------------------
+  python: {name: Python, category: language, synonyms: [python, python3, pandas, numpy]}
+  sql: {name: SQL, category: language, synonyms: [sql, t sql, pl sql, plsql, tsql]}
+  r: {name: R, category: language, synonyms: ["re:(?<![\\w&/'’.\\-])R(?![\\w&/'’+\\-])(?=\\s*(?:,|/|and|or|\\)|programming|language|\\.))", r programming, rstudio, tidyverse]}
+  scala: {name: Scala, category: language, synonyms: [scala]}
+  java: {name: Java, category: language, synonyms: [java]}
+  go: {name: Go, category: language, synonyms: [golang, "re:\\bGo\\b(?=\\s*(?:,|/|and|or|\\)|programming|language|\\.))"]}
+  cpp: {name: C++, category: language, synonyms: [c++, cpp]}
+  matlab: {name: MATLAB, category: language, synonyms: [matlab, simulink]}
+  rust: {name: Rust, category: language, synonyms: [rust]}
+
+  # --- data engineering --------------------------------------------------------------------
+  spark: {name: Apache Spark, category: data_engineering, synonyms: [spark, pyspark, apache spark, spark sql]}
+  airflow: {name: Apache Airflow, category: data_engineering, synonyms: [airflow, apache airflow, mwaa, cloud composer]}
+  dbt: {name: dbt, category: data_engineering, synonyms: [dbt, data build tool]}
+  kafka: {name: Apache Kafka, category: data_engineering, synonyms: [kafka, apache kafka, confluent]}
+  flink: {name: Apache Flink, category: data_engineering, synonyms: [flink, apache flink]}
+  databricks: {name: Databricks, category: data_engineering, synonyms: [databricks, delta lake, unity catalog]}
+  snowflake: {name: Snowflake, category: data_engineering, synonyms: [snowflake]}
+  bigquery: {name: BigQuery, category: data_engineering, synonyms: [bigquery, big query]}
+  redshift: {name: Redshift, category: data_engineering, synonyms: [redshift]}
+  iceberg: {name: Apache Iceberg, category: data_engineering, synonyms: [iceberg, apache iceberg]}
+  etl: {name: ETL / ELT pipelines, category: data_engineering, synonyms: [etl, elt, data pipelines, data pipeline, data ingestion]}
+  data_modeling: {name: Data modelling, category: data_engineering, synonyms: [data modeling, data modelling, dimensional modeling, dimensional modelling, star schema, kimball]}
+  data_warehouse: {name: Data warehouse / lakehouse, category: data_engineering, synonyms: [data warehouse, data warehousing, data lake, lakehouse, data lakehouse]}
+  streaming: {name: Stream processing, category: data_engineering, synonyms: [stream processing, streaming data, real time data, event streaming]}
+  postgres: {name: PostgreSQL, category: database, synonyms: [postgres, postgresql]}
+  duckdb: {name: DuckDB, category: database, synonyms: [duckdb]}
+  mongodb: {name: MongoDB, category: database, synonyms: [mongodb, mongo]}
+  elasticsearch: {name: Elasticsearch, category: database, synonyms: [elasticsearch, opensearch]}
+  clickhouse: {name: ClickHouse, category: database, synonyms: [clickhouse]}
+  timeseries_db: {name: Time-series databases, category: database, synonyms: [timescaledb, influxdb, time series database, time series databases]}
+
+  # --- cloud and platform ------------------------------------------------------------------
+  aws: {name: AWS, category: cloud, synonyms: [aws, amazon web services, s3, aws lambda, amazon emr, aws glue, sagemaker, kinesis]}
+  gcp: {name: Google Cloud, category: cloud, synonyms: [gcp, google cloud, google cloud platform, vertex ai, google dataflow]}
+  azure: {name: Azure, category: cloud, synonyms: [azure, microsoft azure, azure data factory, azure synapse, microsoft fabric]}
+  docker: {name: Docker, category: platform, synonyms: [docker, containers, containerization]}
+  kubernetes: {name: Kubernetes, category: platform, synonyms: [kubernetes, k8s, eks, gke, aks]}
+  terraform: {name: Terraform / IaC, category: platform, synonyms: [terraform, infrastructure as code, iac, pulumi, cloudformation]}
+  cicd: {name: CI/CD, category: platform, synonyms: [ci cd, ci/cd, continuous integration, github actions, gitlab ci, jenkins]}
+  git: {name: Git, category: platform, synonyms: [git, github, gitlab, version control]}
+  linux: {name: Linux, category: platform, synonyms: [linux, unix, bash, shell scripting]}
+
+  # --- machine learning and statistics ------------------------------------------------------
+  machine_learning: {name: Machine learning, category: ml, synonyms: [machine learning, ml models, predictive modeling, predictive modelling, supervised learning]}
+  deep_learning: {name: Deep learning, category: ml, synonyms: [deep learning, neural networks, neural network]}
+  pytorch: {name: PyTorch, category: ml, synonyms: [pytorch, torch]}
+  tensorflow: {name: TensorFlow, category: ml, synonyms: [tensorflow, keras]}
+  scikit_learn: {name: scikit-learn, category: ml, synonyms: [scikit learn, sklearn]}
+  gradient_boosting: {name: Gradient boosting, category: ml, synonyms: [xgboost, lightgbm, catboost, gradient boosting]}
+  mlops: {name: MLOps, category: ml, synonyms: [mlops, ml ops, mlflow, kubeflow, model deployment, model monitoring]}
+  llm: {name: LLMs / generative AI, category: ml, synonyms: [llm, llms, large language models, generative ai, genai, rag, langchain, prompt engineering]}
+  nlp: {name: NLP, category: ml, synonyms: [nlp, natural language processing, text mining]}
+  computer_vision: {name: Computer vision, category: ml, synonyms: [computer vision, image processing, opencv]}
+  time_series: {name: Time-series analysis, category: ml, synonyms: [time series, time series analysis, time series forecasting, timeseries]}
+  forecasting: {name: Forecasting, category: ml, synonyms: [forecasting, demand forecasting, load forecasting]}
+  statistics: {name: Statistics, category: ml, synonyms: [statistics, statistical modeling, statistical modelling, statistical analysis, hypothesis testing, regression analysis]}
+  bayesian: {name: Bayesian methods, category: ml, synonyms: [bayesian, bayesian statistics, bayesian inference, pymc, stan, probabilistic programming]}
+  anomaly_detection: {name: Anomaly detection, category: ml, synonyms: [anomaly detection, outlier detection, fault detection]}
+  optimization: {name: Optimisation / OR, category: ml, synonyms: [mathematical optimization, mathematical optimisation, operations research, linear programming, mixed integer, genetic algorithms, optimization models]}
+  simulation: {name: Simulation / Monte Carlo, category: ml, synonyms: [monte carlo, simulation, discrete event simulation]}
+  experimentation: {name: A/B testing, category: ml, synonyms: [a b testing, ab testing, experimentation, causal inference]}
+
+  # --- reliability, maintenance and PHM ----------------------------------------------------
+  reliability_engineering: {name: Reliability engineering, category: reliability, synonyms: [reliability engineering, reliability analysis, reliability centered maintenance, reliability centred maintenance, rcm, ram analysis]}
+  weibull: {name: Weibull / life data analysis, category: reliability, synonyms: [weibull, weibull analysis, life data analysis, failure rate, failure rates, mtbf]}
+  survival_analysis: {name: Survival analysis, category: reliability, synonyms: [survival analysis, kaplan meier, cox proportional hazards, hazard models]}
+  fmea: {name: FMEA / FMECA, category: reliability, synonyms: [fmea, fmeca, failure mode and effects analysis, failure modes and effects analysis]}
+  fault_tree: {name: Fault tree / RBD, category: reliability, synonyms: [fault tree, fault tree analysis, reliability block diagram, reliability block diagrams]}
+  root_cause_analysis: {name: Root cause analysis, category: reliability, synonyms: [root cause analysis, rca, 8d, five whys, 5 whys]}
+  predictive_maintenance: {name: Predictive maintenance, category: reliability, synonyms: [predictive maintenance, condition based maintenance, cbm, prescriptive maintenance]}
+  phm: {name: Prognostics / RUL, category: reliability, synonyms: [prognostics, phm, prognostics and health management, remaining useful life, rul, health monitoring]}
+  condition_monitoring: {name: Condition monitoring, category: reliability, synonyms: [condition monitoring, vibration analysis, vibration monitoring, oil analysis, thermography, machine health]}
+  maintenance_optimization: {name: Maintenance optimisation, category: reliability, synonyms: [maintenance optimization, maintenance optimisation, maintenance planning, maintenance scheduling, spare parts optimization]}
+  asset_management: {name: Asset management, category: reliability, synonyms: [asset management, asset performance management, iso 55000, asset integrity, asset health]}
+  cmms: {name: CMMS / EAM, category: reliability, synonyms: [cmms, eam, sap pm, ibm maximo, maximo, enterprise asset management]}
+  digital_twin: {name: Digital twin, category: reliability, synonyms: [digital twin, digital twins]}
+  iot: {name: IoT / sensor data, category: industrial, synonyms: [iot, iiot, industrial iot, sensor data, telemetry, edge computing]}
+  scada: {name: SCADA / OT, category: industrial, synonyms: [scada, operational technology, plc, opc ua, mqtt, historian, osisoft, pi system, aveva pi]}
+  quality_six_sigma: {name: Quality / Six Sigma, category: industrial, synonyms: [six sigma, lean six sigma, spc, statistical process control, quality engineering]}
+
+  # --- analytics and BI --------------------------------------------------------------------
+  power_bi: {name: Power BI, category: bi, synonyms: [power bi, powerbi, dax]}
+  tableau: {name: Tableau, category: bi, synonyms: [tableau]}
+  looker: {name: Looker, category: bi, synonyms: [looker, lookml]}
+  excel: {name: Excel, category: bi, synonyms: [microsoft excel, ms excel, advanced excel, excel spreadsheets, "re:\\bExcel\\b(?! (?:in|at)\\b)"]}
+  streamlit: {name: Dashboards (Streamlit, Dash), category: bi, synonyms: [streamlit, plotly dash, dashboards, dashboarding]}
+
+  # --- domains -------------------------------------------------------------------------------
+  aviation: {name: Aviation / aerospace, category: domain, synonyms: [aviation, aerospace, aircraft, airline, airlines, mro, avionics]}
+  energy: {name: Energy / utilities, category: domain, synonyms: [energy sector, energy industry, energy company, power grid, power plants, renewables, renewable energy, wind turbines, wind farms, solar, battery storage, utilities sector]}
+  mining: {name: Mining, category: domain, synonyms: [mining industry, mining operations, mining company, mines, mineral exploration]}
+  rail: {name: Rail, category: domain, synonyms: [rail, railway, railways, rolling stock]}
+  oil_gas: {name: Oil and gas, category: domain, synonyms: [oil and gas, oil gas, refinery, refineries, petroleum]}
+  manufacturing: {name: Manufacturing, category: domain, synonyms: [manufacturing, factory, factories, plant operations, industrial operations]}

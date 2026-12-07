@@ -48,3 +48,13 @@ def test_content_hash_changes_with_the_hiring_region_or_salary() -> None:
     assert base == content_hash("Data Engineer", "Acme", "Python", "worldwide", "usd 100,000")
     assert base != content_hash("Data Engineer", "Acme", "Python", "US Only", "USD 100,000")
     assert base != content_hash("Data Engineer", "Acme", "Python", "Worldwide", "USD 90,000")
+
+
+def test_list_items_wrapping_paragraphs_keep_their_bullet() -> None:
+    html = "<ul><li><p>Develop IAM features</p></li><li>Python</li></ul>"
+    assert html_to_text(html) == "- Develop IAM features\n\n- Python"
+
+
+def test_html_headings_end_with_a_colon_once() -> None:
+    html = "<h3>Requirements:</h3><p>Python</p><h2>Industry</h2><p>Energy</p><h3>Why us?</h3>"
+    assert html_to_text(html) == "Requirements:\n\nPython\n\nIndustry:\n\nEnergy\n\nWhy us?"

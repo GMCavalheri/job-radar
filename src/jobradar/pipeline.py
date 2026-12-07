@@ -10,16 +10,22 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 
 from jobradar.config import TargetRoles
+from jobradar.extract import rules
 from jobradar.extract.schema import RawJob
+from jobradar.extract.taxonomy import Taxonomy
 from jobradar.filters import JobFlags, accepts, classify
 from jobradar.http import NetworkError, PoliteClient
 from jobradar.sources import SourceTask
 from jobradar.store import (
     IngestStats,
+    VersionConflict,
     abandon_stale_runs,
     canonical_jobs,
+    company_texts,
     finish_run,
     ingest,
+    pending_extractions,
+    save_extraction,
     start_run,
 )
 
@@ -134,3 +140,37 @@ def classify_stored(
         )
         for row in canonical_jobs(conn, seen_since)
     ]
+
+
+@dataclass(frozen=True)
+class ExtractStats:
+    extracted: int
+    conflicts: int
+
+
+def extract_pending(conn: sqlite3.Connection, taxonomy: Taxonomy) -> ExtractStats:
+    """Run the rule extractor on every distinct ad without a current extraction. An ad that
+    changes meanwhile raises VersionConflict; it is skipped and picked up on the next run."""
+    extracted = conflicts = 0
+    version = rules.version(taxonomy)
+    pending = pending_extractions(conn, rules.EXTRACTOR, version)
+    boilerplate = {
+        company: rules.boilerplate_lines(company_texts(conn, company))
+        for company in {row["company"] for row in pending}
+    }
+    for row in pending:
+        record = rules.extract(
+            row["title"],
+            row["description_text"],
+            row["salary_raw"],
+            taxonomy,
+            boilerplate[row["company"]],
+        )
+        try:
+            save_extraction(conn, row["id"], row["version"], rules.EXTRACTOR, record, version)
+        except VersionConflict:
+            conflicts += 1
+            log.warning("extraction is stale, skipped", extra={"job_id": row["id"]})
+            continue
+        extracted += 1
+    return ExtractStats(extracted, conflicts)

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from jobradar.extract.schema import RawJob
+from jobradar.extract.schema import JobRecord, RawJob
 from jobradar.normalize import content_hash, dedupe_key, html_to_text
 
 BUSY_TIMEOUT_MS = 30_000
@@ -68,6 +68,17 @@ MIGRATIONS: tuple[str, ...] = (
         last_modified TEXT,
         body          TEXT NOT NULL,
         stored_at     TEXT NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE extractions (
+        job_id        INTEGER NOT NULL REFERENCES jobs(id),
+        extractor     TEXT NOT NULL,
+        extractor_version TEXT NOT NULL,
+        job_version   INTEGER NOT NULL,
+        record        TEXT NOT NULL,
+        extracted_at  TEXT NOT NULL,
+        PRIMARY KEY (job_id, extractor)
     );
     """,
 )
@@ -274,3 +285,71 @@ def canonical_jobs(
            FROM jobs WHERE duplicate_of IS NULL AND last_seen >= ? ORDER BY id""",
         (since,),
     ).fetchall()
+
+
+class VersionConflict(Exception):
+    """The ad changed after it was read: the extraction describes text that is gone."""
+
+
+def save_extraction(
+    conn: sqlite3.Connection,
+    job_id: int,
+    job_version: int,
+    extractor: str,
+    record: JobRecord,
+    extractor_version: str = "",
+) -> None:
+    """Store an extraction only if it was made from the job's current version (optimistic
+    concurrency: an ad updated by a concurrent fetch makes the extraction stale)."""
+    with transaction(conn):
+        row = conn.execute("SELECT version FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        if row is None:
+            raise KeyError(f"no job {job_id}")
+        if row["version"] != job_version:
+            raise VersionConflict(
+                f"job {job_id} is at version {row['version']}, extraction is for {job_version}"
+            )
+        conn.execute(
+            """INSERT INTO extractions
+                   (job_id, extractor, extractor_version, job_version, record, extracted_at)
+               VALUES (?, ?, ?, ?, ?, ?)
+               ON CONFLICT (job_id, extractor) DO UPDATE SET
+                   extractor_version = excluded.extractor_version,
+                   job_version = excluded.job_version, record = excluded.record,
+                   extracted_at = excluded.extracted_at""",
+            (job_id, extractor, extractor_version, job_version, record.model_dump_json(), _now()),
+        )
+
+
+def pending_extractions(
+    conn: sqlite3.Connection, extractor: str, extractor_version: str = ""
+) -> list[sqlite3.Row]:
+    """Distinct jobs with no extraction by `extractor` for their current version, or one made
+    by another version of the extractor (changed rules or taxonomy)."""
+    return conn.execute(
+        """SELECT j.id, j.version, j.title, j.company, j.description_text, j.salary_raw
+           FROM jobs j LEFT JOIN extractions e ON e.job_id = j.id AND e.extractor = ?
+           WHERE j.duplicate_of IS NULL AND (e.job_id IS NULL OR e.job_version != j.version
+                 OR e.extractor_version != ?)
+           ORDER BY j.id""",
+        (extractor, extractor_version),
+    ).fetchall()
+
+
+def load_extractions(conn: sqlite3.Connection, extractor: str) -> dict[int, JobRecord]:
+    """Current-version extractions by job id."""
+    rows = conn.execute(
+        """SELECT e.job_id, e.record FROM extractions e JOIN jobs j ON j.id = e.job_id
+           WHERE e.extractor = ? AND e.job_version = j.version""",
+        (extractor,),
+    ).fetchall()
+    return {row["job_id"]: JobRecord.model_validate_json(row["record"]) for row in rows}
+
+
+def company_texts(conn: sqlite3.Connection, company: str) -> list[str]:
+    """Texts of every distinct ad from one company (to find its boilerplate)."""
+    rows = conn.execute(
+        "SELECT description_text FROM jobs WHERE company = ? AND duplicate_of IS NULL",
+        (company,),
+    ).fetchall()
+    return [row[0] for row in rows]

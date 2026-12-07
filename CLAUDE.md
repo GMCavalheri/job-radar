@@ -35,6 +35,8 @@ Only commands verified to work.
 - `uv run jobradar init | status | ingest-file PATH --source NAME`
 - `uv run jobradar fetch [--only LABEL ...]` — fetch every enabled source (network; about
   1–2 minutes; exit code 1 if any source failed). Labels: `remotive`, `greenhouse/augury`, ...
+- `uv run jobradar extract` — rule-based extraction for every distinct ad without a current
+  extraction (about 20 s for 3,500 ads)
 - `uv run jobradar filter [--limit N]` — remote / eligibility / target-role counts over the
   store and the target roles open to the profile's `eligibility.accept` scopes
 - `uv build` — wheel and sdist; CI smoke-tests the wheel in a clean venv
@@ -70,6 +72,13 @@ Only commands verified to work.
 - WWR's `<country>` is the company HQ, not a hiring restriction: only `<region>` is used.
 - `content_hash` includes location and salary (eligibility depends on them); the same-source
   repost rule compares `description_text`, because reposts differ only in location.
+- Extraction design and limits: `docs/design.md`. Bump `RULES_VERSION` in
+  `extract/rules.py` whenever its logic changes, or stored extractions stay stale; taxonomy
+  edits are picked up automatically through its fingerprint.
+- Text before the first heading is the `intro` mode: it gives technical skills but no domain
+  skills (company pitches name industries). Company boilerplate repeated in 3+ ads is skipped.
+- `html_to_text` ends HTML headings with ":" and joins `<li><p>` bullets; changing it changes
+  every content hash, so the next fetch reports those ads as updated (harmless, expected).
 - The real `config/profile.yaml` is git-ignored; without it the example profile is used and a
   warning is logged.
 - Fixtures are real response structures with the ad text replaced by synthetic text (no ad

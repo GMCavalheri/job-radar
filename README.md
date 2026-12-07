@@ -18,5 +18,6 @@ Status: under construction. See [the plan](JR-01-job-radar-PLAN.md).
 | Polite fetching: one client spaces requests per host, retries 429/5xx with backoff and `Retry-After`, uses conditional GET, and stops early when the network is down | `src/jobradar/http.py`, `tests/unit/test_http.py`, `tests/scenario/test_fetch.py` |
 | Parsers tested on recorded responses (synthetic ad text), never the network | `tests/fixtures`, `tests/unit/test_sources.py` |
 | Eligibility parser for a Brazil-based candidate (anywhere / LATAM / Americas / Brazil vs US-, EU-, UK-only and residency phrases), tested on real phrasings | `src/jobradar/filters.py`, `tests/unit/test_filters.py` |
+| Rule-based extraction (83-skill taxonomy, required vs nice-to-have, years, degree, English, salary, time zones) with optimistic concurrency: an extraction of an ad that changed meanwhile is rejected | `src/jobradar/extract/`, `docs/design.md`, `tests/scenario/test_extract_scenarios.py` |
 | Run log per source and JSON logs carrying the release version | `runs` table, `src/jobradar/logs.py`, `jobradar status` |
 | Rollback: expand-only migrations, tagged releases, per-source off switch | `docs/RUNBOOK.md` |

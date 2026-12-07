@@ -13,6 +13,9 @@ _BLOCK_TAG = re.compile(
     r"<(?:/?(?:p|div|h[1-6]|ul|ol|tr|table|section|article|blockquote)|br\s*/?)(?=[\s>/])[^>]*>",
     re.IGNORECASE,
 )
+_HEADING_END = re.compile(r"</h[1-6]\s*>", re.IGNORECASE)
+_DOUBLE_COLON = re.compile(r"([:?!.])\s*:$", re.MULTILINE)
+_LONE_BULLET = re.compile(r"^-\n+(?=\S)", re.MULTILINE)
 _LIST_ITEM = re.compile(r"<li(?=[\s>])[^>]*>", re.IGNORECASE)
 _SPACES = re.compile(r"[ \t\u00a0\u200b]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
@@ -30,14 +33,18 @@ def html_to_text(html: str) -> str:
     """
     if not html.strip():
         return ""
-    marked = _LIST_ITEM.sub("\n- ", _BLOCK_TAG.sub("\n", html))
+    # A colon closes each HTML heading, so later stages can tell headings from content even
+    # when the heading's words are unfamiliar ("Industry", "Your toolbox").
+    marked = _HEADING_END.sub(":\n", html)
+    marked = _LIST_ITEM.sub("\n- ", _BLOCK_TAG.sub("\n", marked))
     tree = LexborHTMLParser(marked)
     for node in tree.css("script, style"):
         node.decompose()
     body = tree.body
     raw = body.text(separator="") if body is not None else ""
     lines = (_SPACES.sub(" ", line).strip() for line in raw.splitlines())
-    text = "\n".join(lines)
+    text = _DOUBLE_COLON.sub(r"\1", "\n".join(lines))
+    text = _LONE_BULLET.sub("- ", text)  # <li><p>text</p></li> -> "- text"
     return _BLANK_LINES.sub("\n\n", text).strip()
 
 
