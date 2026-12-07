@@ -10,6 +10,9 @@ from jobradar.profile import CEFR, Level, Profile
 
 REQUIRED_WEIGHT = 1.0
 NICE_WEIGHT = 0.5
+# Ranking shrinks the match toward 0 by this many weight units, so an ad that names one or
+# two skills cannot outrank one that names ten: 2 of 2 ranks at 0.5, 8 of 10 at 0.67.
+RANK_PRIOR = 2.0
 _CREDIT = {Level.STRONG: 1.0, Level.PARTIAL: 0.5, Level.NONE: 0.0}
 
 
@@ -35,6 +38,13 @@ class GapCard:
     skills: tuple[SkillGap, ...]
     match: float  # 0..1, required skills weigh 1, nice-to-have 0.5
     english_ok: bool | None  # None when the ad states no level
+    earned: float = 0.0  # weight the profile covers (strong 1, partial 0.5)
+    total: float = 0.0  # weight of every skill the ad asks for
+
+    @property
+    def rank_score(self) -> float:
+        """The match, discounted when the ad names few skills: earned / (total + prior)."""
+        return self.earned / (self.total + RANK_PRIOR)
 
     def by_fit(self, fit: Fit) -> list[SkillGap]:
         return [s for s in self.skills if s.fit is fit]
@@ -65,4 +75,6 @@ def gap_card(record: JobRecord, profile: Profile) -> GapCard:
         skills=tuple(sorted(skills, key=lambda s: (not s.required, s.fit, s.skill_id))),
         match=earned / total if total else 0.0,
         english_ok=english_ok(record.english, profile.english),
+        earned=earned,
+        total=total,
     )

@@ -15,8 +15,8 @@ from datetime import date
 from jobradar.extract.schema import JobRecord
 from jobradar.extract.taxonomy import Taxonomy
 from jobradar.filters import Eligibility, Status
-from jobradar.match import Fit, GapCard
-from jobradar.score import SkillDemand
+from jobradar.match import RANK_PRIOR, Fit, GapCard
+from jobradar.score import SkillDemand, annual_usd
 
 SOURCE_NAMES = {
     "remotive": "Remotive",
@@ -95,6 +95,11 @@ def _skills(card: GapCard, fit: Fit, taxonomy: Taxonomy) -> str:
     return ", ".join(items) or "—"
 
 
+def _rank_key(job: ReportJob) -> tuple[float, float, str]:
+    pay = annual_usd(job.record.salary)
+    return (-job.card.rank_score, -(pay or 0.0), job.title)
+
+
 def render(data: ReportData, taxonomy: Taxonomy, top_skills: int = 20, top_jobs: int = 15) -> str:
     target = len(data.target_remote)
     statuses = Counter(e.status for e in data.target_remote)
@@ -140,8 +145,11 @@ def render(data: ReportData, taxonomy: Taxonomy, top_skills: int = 20, top_jobs:
         "",
         f"## Best-matching open roles (top {top_jobs})",
         "",
+        "Ranked by your match discounted for ads that name few skills "
+        f"(covered weight ÷ (asked weight + {RANK_PRIOR:g})), then by USD salary.",
+        "",
     ]
-    ranked = sorted(data.wanted, key=lambda j: (-j.card.match, j.title))
+    ranked = sorted(data.wanted, key=_rank_key)
     for job in ranked[:top_jobs]:
         english = {True: "ok", False: "below the level asked", None: "no level stated"}[
             job.card.english_ok
@@ -149,7 +157,8 @@ def render(data: ReportData, taxonomy: Taxonomy, top_skills: int = 20, top_jobs:
         out += [
             f"### {_job_link(job)}",
             "",
-            f"Match {job.card.match:.0%} · eligibility: {job.eligibility.scope} · salary: "
+            f"Match {job.card.match:.0%} of {len(job.card.skills)} skills · "
+            f"eligibility: {job.eligibility.scope} · salary: "
             f"{_salary(job.record)} · English: {job.record.english or '—'} ({english})"
             + (" · **new**" if job.new else ""),
             "",

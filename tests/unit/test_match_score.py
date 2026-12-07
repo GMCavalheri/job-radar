@@ -23,6 +23,14 @@ PROFILE = Profile.model_validate(
         "english": "B2",
     }
 )
+# strong in five skills, so tests can build ads that name many skills the profile has
+BROAD = Profile.model_validate(
+    {
+        "skills": [
+            {"id": i, "level": "strong"} for i in ("python", "weibull", "sql", "etl", "docker")
+        ]
+    }
+)
 
 
 def record(required: list[str], nice: list[str] = (), salary: Salary | None = None,
@@ -50,7 +58,22 @@ def test_gap_card_weighs_required_skills_double_and_partial_half() -> None:
 
 
 def test_an_ad_with_no_skills_matches_zero() -> None:
-    assert gap_card(record([]), PROFILE).match == 0.0
+    card = gap_card(record([]), PROFILE)
+    assert card.match == card.rank_score == 0.0
+
+
+def test_rank_score_discounts_ads_that_name_few_skills() -> None:
+    one = gap_card(record(["python"]), PROFILE)
+    two = gap_card(record(["python", "weibull"]), PROFILE)
+    many = gap_card(record(["python", "weibull", "spark", "airflow"], ["dbt"]), PROFILE)
+    assert one.match == two.match == 1.0
+    assert many.match == pytest.approx(2.5 / 4.5)
+    assert one.rank_score == pytest.approx(1 / 3)
+    assert two.rank_score == pytest.approx(2 / 4)
+    assert many.rank_score == pytest.approx(2.5 / 6.5)
+    five_of_five = gap_card(record(["python", "weibull", "sql", "etl", "docker"]), BROAD)
+    assert five_of_five.rank_score == pytest.approx(5 / 7)
+    assert five_of_five.rank_score > two.rank_score > one.rank_score
 
 
 @pytest.mark.parametrize(
@@ -157,10 +180,54 @@ def test_report_renders_links_attribution_and_gaps() -> None:
         "### [Reliability Data Scientist \\| PHM](https://remoteok.com/remote-jobs/1), Acme "
         "(via Remote OK)" in text
     )
-    assert "Match 50% · eligibility: latam · salary: USD 120,000 per year" in text
+    assert "Match 50% of 2 skills · eligibility: latam · salary: USD 120,000 per year" in text
     assert "English: C1 (below the level asked)" in text
     assert f"- Have: Python [↗]({LINK})" in text
     assert "- Missing: Apache Airflow" in text
     assert "| 1 | Apache Airflow | none | 1 | 0 | 120,000 | 1.0 |" in text
     assert "| x | failed | 0 | a\\|b |" in text
     assert PROFILE.level("airflow") is Level.NONE
+
+
+def _job(title: str, required: list[str], salary: Salary | None = None) -> ReportJob:
+    rec = record(required, salary=salary)
+    return ReportJob(
+        title=title,
+        company="Acme",
+        source="remotive",
+        url=f"https://remotive.com/{title}",
+        eligibility=Eligibility(Status.ELIGIBLE, "anywhere", "Worldwide"),
+        record=rec,
+        card=gap_card(rec, BROAD),
+        new=False,
+    )
+
+
+def test_best_matching_roles_prefer_ads_naming_more_of_your_skills_then_pay() -> None:
+    jobs = [
+        _job("one-skill gig", ["python"], salary=usd(300)),
+        _job("broad role", ["python", "weibull", "sql", "etl", "docker", "spark"]),
+        _job("two skills, low pay", ["python", "weibull"], salary=usd(80)),
+        _job("two skills, high pay", ["python", "weibull"], salary=usd(150)),
+        _job("two skills, no pay", ["python", "weibull"]),
+    ]
+    data = ReportData(
+        day=date(2026, 12, 7),
+        profile_name="profile.yaml",
+        distinct_ads=5,
+        remote_ads=5,
+        target_remote=[j.eligibility for j in jobs],
+        wanted=jobs,
+        missing=[],
+        health=[],
+        accept=["anywhere"],
+    )
+    best = render(data, TAXONOMY).split("## Best-matching")[1].split("## New")[0]
+    order = [line.split("[")[1].split("]")[0] for line in best.splitlines() if line[:4] == "### "]
+    assert order == [
+        "broad role",
+        "two skills, high pay",
+        "two skills, low pay",
+        "two skills, no pay",
+        "one-skill gig",
+    ]

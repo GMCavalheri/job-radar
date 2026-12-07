@@ -69,3 +69,16 @@ pending again. Saving an extraction for a job that changed meanwhile raises
 - The taxonomy is hand-written (83 skills). ESCO and O*NET are the planned sources for
   broadening it beyond the target domains.
 - English and Portuguese phrasing is covered; Spanish is not yet.
+
+## Matching and the report (Phase 4)
+
+Each job gets a gap card: every skill it asks for is *have* (strong in the profile),
+*partial* or *missing*. Required skills weigh 1 and nice-to-have 0.5; strong earns the full
+weight, partial half. The match is earned ÷ asked weight.
+
+Best-matching roles are ranked by earned ÷ (asked weight + 2), then by USD salary. The
+prior of 2 keeps an ad that names one or two skills (often a short contract-gig ad) from
+outranking one that names ten: 2 of 2 ranks at 0.5, 8 of 10 at 0.67. The report still prints
+the plain match and the number of skills.
+
+Skills to build are ranked across all open ads by demand × pay factor (see `score.py`).
